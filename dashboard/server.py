@@ -58,7 +58,8 @@ async def test_runner_generator(category: str):
         "integration": "integration",
         "api": "api",
         "ui": "ui",
-        "kafka": "kafka"
+        "kafka": "kafka",
+        "pikpart": "pikpart"
     }
 
     if category in marker_map:

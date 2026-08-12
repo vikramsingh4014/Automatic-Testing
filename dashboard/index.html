@@ -708,6 +708,18 @@
                             </div>
                             <div id="suite-status-kafka" class="suite-status">idle</div>
                         </div>
+
+                        <!-- Pikpart tests -->
+                        <div id="suite-card-pikpart" class="suite-card" onclick="triggerTestRun('pikpart')" style="cursor: pointer;">
+                            <div class="suite-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="suite-info">
+                                <div class="suite-name">Pikpart UAT Suite</div>
+                                <div class="suite-desc">E2E Phone Auth (4W profile) & POM validation.</div>
+                            </div>
+                            <div id="suite-status-pikpart" class="suite-status">idle</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -755,7 +767,7 @@
         }
 
         function setSuiteCardState(category, state) {
-            const suiteIds = ["unit", "integration", "api", "ui", "kafka"];
+            const suiteIds = ["unit", "integration", "api", "ui", "kafka", "pikpart"];
             
             function applyState(id, cardState) {
                 const card = document.getElementById(`suite-card-${id}`);
@@ -800,7 +812,7 @@
                 setSuiteCardState("all", "running");
             } else {
                 // Set others to idle
-                const suiteIds = ["unit", "integration", "api", "ui", "kafka"];
+                const suiteIds = ["unit", "integration", "api", "ui", "kafka", "pikpart"];
                 suiteIds.forEach(id => {
                     if (id !== category) setSuiteCardState(id, "idle");
                 });
