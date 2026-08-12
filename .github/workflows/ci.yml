@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      # In a real setup, we might run postgres/kafka here.
+      # For our lightweight framework, we use SQLite and an in-memory Kafka mock,
+      # which run instantly and make CI/CD lightweight and robust.
+      postgres:
+        image: postgres:15
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password123
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Ruff Lint Check
+      run: ruff check .
+
+    - name: Install Playwright Browsers
+      run: playwright install chromium --with-deps
+
+    - name: Run Testing Suite
+      run: pytest
+      env:
+        DATABASE_URL: sqlite:///:memory:
+        ENV: testing
