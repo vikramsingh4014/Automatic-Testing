@@ -1,0 +1,67 @@
+{
+  "suites": [
+    {
+      "id": "pikpart_login",
+      "name": "Login & Authentication",
+      "description": "Phone OTP login on UAT using 8271891345 and any 6-digit OTP.",
+      "script": "tests/pikpart/test_login.py",
+      "markers": ["pikpart", "pikpart_login", "ui"]
+    },
+    {
+      "id": "pikpart_cart",
+      "name": "Cart Flow",
+      "description": "Login, skip out-of-stock items, add first available product to cart.",
+      "script": "tests/pikpart/test_cart.py",
+      "markers": ["pikpart", "pikpart_cart", "ui"]
+    },
+    {
+      "id": "pikpart_checkout",
+      "name": "Checkout & Address",
+      "description": "Select delivery address, proceed from cart to checkout page.",
+      "script": "tests/pikpart/test_checkout.py, tests/pikpart/test_address.py",
+      "markers": ["pikpart", "pikpart_checkout", "ui"]
+    },
+    {
+      "id": "pikpart_payment",
+      "name": "Payment Gateway",
+      "description": "Cashfree netbanking flow with SUCCESS/PENDING/FAILED/USER_DROPPED simulation.",
+      "script": "tests/pikpart/test_payment_status.py",
+      "markers": ["pikpart", "pikpart_payment", "ui"]
+    },
+    {
+      "id": "pikpart_e2e",
+      "name": "Full E2E Order",
+      "description": "Complete order: login → cart → address → checkout → payment.",
+      "script": "tests/pikpart/test_e2e.py, tests/pikpart/test_checkout.py",
+      "markers": ["pikpart", "pikpart_e2e", "ui"]
+    },
+    {
+      "id": "pikpart_retail",
+      "name": "Retailer E-com Cases",
+      "description": "Automated cases mapped from the E-com Web CSV (RET-* cart & listing).",
+      "script": "tests/pikpart/test_ecom_retail.py",
+      "markers": ["pikpart", "pikpart_retail", "ui"]
+    },
+    {
+      "id": "pikpart_debug",
+      "name": "Debug / HTML Dumps",
+      "description": "Diagnostic scripts that dump homepage, search, and cart HTML for inspection.",
+      "script": "tests/pikpart/test_debug_*.py",
+      "markers": ["pikpart", "pikpart_debug", "ui"]
+    }
+  ],
+  "test_cases": [
+    {"id": "RET-058", "scenario": "Add available product to cart", "expected": "Product should be added", "automated": true, "script": "test_ret_add_available_product_to_cart"},
+    {"id": "RET-059", "scenario": "Add same product twice", "expected": "Cart quantity/duplicate behavior", "automated": true, "script": "test_ret_add_same_product_twice"},
+    {"id": "RET-060", "scenario": "Add multiple products", "expected": "All selected products appear in cart", "automated": true, "script": "test_ret_add_multiple_products"},
+    {"id": "RET-061", "scenario": "Increase cart quantity", "expected": "Quantity increases correctly", "automated": true, "script": "test_ret_increase_cart_quantity"},
+    {"id": "RET-062", "scenario": "Decrease cart quantity", "expected": "Quantity decreases correctly", "automated": true, "script": "test_ret_decrease_cart_quantity"},
+    {"id": "RET-063", "scenario": "Remove product from cart", "expected": "Product is removed", "automated": true, "script": "test_ret_remove_product_from_cart"},
+    {"id": "RET-064", "scenario": "Add out-of-stock product", "expected": "Product should not be added", "automated": true, "script": "test_ret_out_of_stock_not_addable"},
+    {"id": "RET-066", "scenario": "Refresh cart", "expected": "Cart data persists for logged-in user", "automated": true, "script": "test_ret_cart_persists_after_refresh"},
+    {"id": "RET-008", "scenario": "Open product listing", "expected": "Product listing loads successfully", "automated": true, "script": "test_ret_product_listing_loads"},
+    {"id": "RET-029", "scenario": "Click product opens detail page", "expected": "Product detail page opens", "automated": false, "script": null},
+    {"id": "MP-054", "scenario": "Add Seller A product to cart", "expected": "Cart stores seller against item", "automated": false, "script": null},
+    {"id": "MP-059", "scenario": "Place order", "expected": "Order associated with correct seller", "automated": true, "script": "test_payment_status_flow"}
+  ]
+}

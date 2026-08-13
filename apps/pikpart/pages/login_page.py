@@ -6,10 +6,9 @@ from apps.pikpart.pages.base_page import BasePage
 
 class LoginPage(BasePage):
     """
-    Page Object Model representing the login screen & authentication modal
+    Page Object Model representing the login screen and authentication modal
     for the Pikpart UAT application.
     """
-    # Selectors
     LOGIN_REGISTER_TRIGGER = "text=Login/Register"
     PHONE_INPUT = "input[placeholder='00000-00000']"
     GET_OTP_BUTTON = "button:has-text('Get OTP')"
@@ -17,48 +16,57 @@ class LoginPage(BasePage):
     VERIFY_LOGIN_BUTTON = "button:has-text('Verify & Login')"
 
     def navigate(self):
-        """
-        Navigates to the UAT landing page.
-        """
+        """Navigates to the UAT landing page."""
         try:
-            self.page.goto(UAT_URL, wait_until="domcontentloaded", timeout=10000)
+            self.page.goto(UAT_URL, wait_until="domcontentloaded", timeout=30000)
         except Exception:
-            # Suppress timeout to release navigation locks
             pass
-        # Wait for the login trigger to be visible
         self.wait_for_visible(self.LOGIN_REGISTER_TRIGGER)
         return self
 
     def open_login_modal(self):
-        """
-        Clicks on Login/Register header item to open authentication modal.
-        """
-        self.force_click(self.LOGIN_REGISTER_TRIGGER)
-        # Wait for modal overlay to slide in
-        self.wait_for_visible(self.PHONE_INPUT)
+        """Opens the Login/Register modal."""
+        self.page.get_by_text("Login/Register", exact=True).first.click(timeout=10000)
+        self.page.locator(self.PHONE_INPUT).wait_for(state="visible", timeout=15000)
         return self
 
     def request_otp(self, phone: str):
-        """
-        Fills phone field and requests verification OTP.
-        """
-        self.fill_safely(self.PHONE_INPUT, phone)
-        self.force_click(self.GET_OTP_BUTTON)
-        # Wait for OTP digits to load on screen
-        self.wait_for_visible(self.OTP_DIGIT_INPUTS)
+        """Fills phone field and requests verification OTP."""
+        phone_input = self.page.locator(self.PHONE_INPUT).first
+        phone_input.fill("")
+        phone_input.fill(phone)
+        self.click_safely(self.GET_OTP_BUTTON, timeout=15000)
+
+        otp_input = self.page.locator(self.OTP_DIGIT_INPUTS).first
+        otp_input.wait_for(state="visible", timeout=20000)
         return self
 
     def submit_otp(self, otp: str):
         """
-        Fills the 6-digit UAT static OTP and clicks Verify & Login.
+        Fills the UAT OTP and clicks Verify & Login.
+        UAT accepts any 6-digit OTP value.
         """
-        # Distribute digits to consecutive inputs
-        inputs = self.page.locator(self.OTP_DIGIT_INPUTS)
-        for i, digit in enumerate(otp):
-            inputs.nth(i).fill(digit)
+        inputs = self.page.locator(f"{self.OTP_DIGIT_INPUTS}:visible")
+        if inputs.count() == 0:
+            self.page.locator(self.OTP_DIGIT_INPUTS).first.wait_for(
+                state="visible",
+                timeout=10000,
+            )
+            inputs = self.page.locator(f"{self.OTP_DIGIT_INPUTS}:visible")
 
-        # Click submit via JS to bypass any outstanding frame navigation states
-        self.force_click(self.VERIFY_LOGIN_BUTTON)
-        # Wait a few seconds for token validation and redirect to complete
+        for index, digit in enumerate(otp[:6]):
+            inputs.nth(index).fill(digit, timeout=5000)
+
+        verify_button = self.page.locator(self.VERIFY_LOGIN_BUTTON).first
+        verify_button.wait_for(state="visible", timeout=10000)
+        verify_button.click(timeout=15000)
         time.sleep(5)
+        return self
+
+    def login(self, phone: str, otp: str):
+        """Complete login helper used by end-to-end tests."""
+        self.navigate()
+        self.open_login_modal()
+        self.request_otp(phone)
+        self.submit_otp(otp)
         return self

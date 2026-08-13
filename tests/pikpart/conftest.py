@@ -1,6 +1,10 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
+from apps.pikpart.config import LOGIN_NUMBER_4W, STATIC_OTP
+from apps.pikpart.pages.dashboard_page import DashboardPage
+from apps.pikpart.pages.login_page import LoginPage
+
 
 @pytest.fixture(scope="function")
 def browser_context():
@@ -20,3 +24,14 @@ def browser_context():
         # Cleanup
         context.close()
         browser.close()
+
+
+@pytest.fixture(scope="function")
+def logged_in_page(browser_context):
+    """Log in once and return an authenticated Playwright page."""
+    login_page = LoginPage(browser_context)
+    dashboard_page = DashboardPage(browser_context)
+
+    login_page.login(LOGIN_NUMBER_4W, STATIC_OTP)
+    dashboard_page.verify_on_dashboard()
+    return browser_context
