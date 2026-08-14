@@ -5,7 +5,7 @@ from apps.pikpart.pages.dashboard_page import DashboardPage
 from apps.pikpart.pages.cart_page import CartPage
 from apps.pikpart.pages.checkout_page import CheckoutPage
 from apps.pikpart.pages.payment_page import PaymentPage
-from apps.pikpart.config import LOGIN_NUMBER_4W, STATIC_OTP
+from apps.pikpart.config import BASE_URL, LOGIN_NUMBER_4W, STATIC_OTP
 
 @pytest.mark.pikpart
 @pytest.mark.ui
@@ -44,7 +44,6 @@ def test_payment_status_flow(browser_context, payment_status):
     cart_page.navigate_to_cart()
     cart_page.clear_cart()
     print("  - Returning to dashboard to pick a fresh item...")
-    from apps.pikpart.config import BASE_URL
     page.goto(BASE_URL)
     dashboard_page.verify_on_dashboard()
     time.sleep(3)
@@ -69,7 +68,7 @@ def test_payment_status_flow(browser_context, payment_status):
     if payment_status == "SUCCESS":
         print("  - Verifying redirection to Orders list...")
         time.sleep(5)
-        page.goto("https://uat.pikpart.com/orders")
+        page.goto(f"{BASE_URL}orders")
         page.wait_for_load_state("networkidle")
         time.sleep(3)
         body_text = page.inner_text("body")

@@ -411,6 +411,78 @@
             gap: 1.25rem;
         }
 
+        .live-app-panel,
+        .failure-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .live-app-header,
+        .failure-header {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .live-app-title,
+        .failure-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .live-app-link,
+        .failure-link {
+            color: var(--cyan);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .live-app-link:hover,
+        .failure-link:hover {
+            text-decoration: underline;
+        }
+
+        .live-app-frame {
+            width: 100%;
+            height: 260px;
+            border: none;
+            background: #fff;
+            display: block;
+        }
+
+        .live-app-note {
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.4;
+            border-top: 1px solid var(--border);
+        }
+
+        .failure-panel {
+            display: none;
+        }
+
+        .failure-panel.visible {
+            display: block;
+        }
+
+        .failure-image {
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            background: #111827;
+            display: block;
+        }
+
         .suite-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -647,6 +719,23 @@
 
                     <!-- Test Suite Selector / Status -->
                     <div class="suite-sidebar">
+                        <div class="live-app-panel">
+                            <div class="live-app-header">
+                                <div class="live-app-title">Live Pikpart Application</div>
+                                <a id="live-app-link" class="live-app-link" href="https://www.pikpart.com/" target="_blank" rel="noreferrer">Open</a>
+                            </div>
+                            <iframe id="live-app-frame" class="live-app-frame" src="https://www.pikpart.com/"></iframe>
+                            <div class="live-app-note">Dashboard runs open a visible Chromium window. If Pikpart blocks iframe preview, use Open to watch the same production app directly.</div>
+                        </div>
+
+                        <div id="failure-panel" class="failure-panel">
+                            <div class="failure-header">
+                                <div class="failure-title">Latest Failure Screenshot</div>
+                                <a id="failure-link" class="failure-link" href="#" target="_blank" rel="noreferrer">Open</a>
+                            </div>
+                            <img id="failure-image" class="failure-image" alt="Latest failure screenshot">
+                        </div>
+
                         <h3 class="sidebar-title">Test Categories</h3>
                         
                         <!-- Unit tests -->
@@ -715,7 +804,7 @@
                                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                             </div>
                             <div class="suite-info">
-                                <div class="suite-name">Pikpart UAT Suite</div>
+                                <div class="suite-name">Pikpart Production Suite</div>
                                 <div class="suite-desc">E2E Phone Auth (4W profile) & POM validation.</div>
                             </div>
                             <div id="suite-status-pikpart" class="suite-status">idle</div>
@@ -739,6 +828,10 @@
         let isRunning = false;
         let testStartTime = null;
         let timerInterval = null;
+        let liveAppUrl = "https://www.pikpart.com/";
+        let currentRunId = null;
+
+        loadLiveApp();
 
         function switchTab(tabId) {
             // Manage active buttons
@@ -792,6 +885,46 @@
             pillText.innerText = text;
         }
 
+        async function loadLiveApp() {
+            try {
+                const response = await fetch(`${API_URL}/api/live-app?t=${Date.now()}`);
+                const data = await response.json();
+                updateLiveApp(data.url);
+
+                if (data.screenshots && data.screenshots.length > 0) {
+                    showFailureScreenshot(data.screenshots[0].url);
+                }
+            } catch (error) {
+                console.warn("Could not load live app metadata", error);
+            }
+        }
+
+        function updateLiveApp(url) {
+            if (!url) return;
+
+            liveAppUrl = url;
+            const frame = document.getElementById("live-app-frame");
+            const link = document.getElementById("live-app-link");
+            frame.src = url;
+            link.href = url;
+        }
+
+        function screenshotUrlFromPath(path) {
+            const filename = path.split(/[\\/]/).pop();
+            return `${API_URL}/screenshots/${encodeURIComponent(filename)}?t=${Date.now()}`;
+        }
+
+        function showFailureScreenshot(url) {
+            const absoluteUrl = url.startsWith("http") ? url : `${API_URL}${url}`;
+            const panel = document.getElementById("failure-panel");
+            const image = document.getElementById("failure-image");
+            const link = document.getElementById("failure-link");
+
+            image.src = absoluteUrl.includes("?") ? absoluteUrl : `${absoluteUrl}?t=${Date.now()}`;
+            link.href = absoluteUrl;
+            panel.classList.add("visible");
+        }
+
         function formatTime(ms) {
             return (ms / 1000).toFixed(2) + "s";
         }
@@ -803,6 +936,7 @@
             }
 
             isRunning = true;
+            currentRunId = null;
             testStartTime = Date.now();
             updateSystemStatus("running", "EXECUTING SUITE");
             
@@ -827,12 +961,39 @@
 
             const term = document.getElementById("terminal-body");
             term.innerHTML = `<span class="log-system">> Launching tests for: [${category.toUpperCase()}]</span>\n`;
+            updateLiveApp(liveAppUrl);
 
             // Open Server-Sent Events stream
             eventSource = new EventSource(`${API_URL}/api/run-tests?category=${category}`);
 
             eventSource.onmessage = function(event) {
                 const line = event.data;
+
+                if (line.startsWith("[RUN_ID]")) {
+                    currentRunId = line.replace("[RUN_ID]", "").trim();
+                    return;
+                }
+
+                if (line.startsWith("[LIVE_APP]")) {
+                    const url = line.replace("[LIVE_APP]", "").trim();
+                    updateLiveApp(url);
+                    term.innerHTML += `<span class="log-system">> Live Pikpart app: ${escapeHtml(url)}</span>\n`;
+                    return;
+                }
+
+                if (line.startsWith("[OTP_REQUIRED]")) {
+                    requestRuntimeOtp(term);
+                    return;
+                }
+
+                if (line.startsWith("[SCREENSHOT]")) {
+                    const screenshotPath = line.replace("[SCREENSHOT]", "").trim();
+                    const screenshotUrl = screenshotUrlFromPath(screenshotPath);
+                    showFailureScreenshot(screenshotUrl);
+                    term.innerHTML += `<span class="log-fail">>>> Failure screenshot captured: ${escapeHtml(screenshotPath)}</span>\n`;
+                    term.scrollTop = term.scrollHeight;
+                    return;
+                }
 
                 if (line.startsWith("[STATUS]")) {
                     // Close the event source
@@ -887,6 +1048,31 @@
                 setSuiteCardState(category, "failed");
                 term.innerHTML += `\n<span class="log-fail">❌ Connection to test runner stream closed abruptly.</span>\n`;
             };
+        }
+
+        async function requestRuntimeOtp(term) {
+            updateSystemStatus("running", "WAITING FOR OTP");
+            term.innerHTML += `<span class="log-warn">>>> Pikpart has requested OTP. Enter the received OTP to continue.</span>\n`;
+            term.scrollTop = term.scrollHeight;
+
+            const otpValue = window.prompt("Pikpart OTP requested now. Enter the OTP received on 9717345860:");
+            const otp = (otpValue || "").replace(/\D/g, "").slice(0, 6);
+            if (!currentRunId || otp.length !== 6) {
+                term.innerHTML += `<span class="log-fail">>>> OTP was not submitted. The test will timeout unless restarted.</span>\n`;
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/submit-otp?run_id=${encodeURIComponent(currentRunId)}&otp=${encodeURIComponent(otp)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                updateSystemStatus("running", "EXECUTING SUITE");
+                term.innerHTML += `<span class="log-system">> OTP submitted. Continuing login flow.</span>\n`;
+            } catch (error) {
+                term.innerHTML += `<span class="log-fail">>>> Could not submit OTP: ${escapeHtml(String(error))}</span>\n`;
+            }
+            term.scrollTop = term.scrollHeight;
         }
 
         function escapeHtml(text) {

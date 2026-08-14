@@ -1,11 +1,14 @@
 # Pikpart Application Configurations
-UAT_URL = "https://uat.pikpart.com/"
-BASE_URL = UAT_URL
+PRODUCTION_URL = "https://www.pikpart.com/"
+BASE_URL = PRODUCTION_URL
+
+# Backward-compatible alias for existing page objects/tests.
+UAT_URL = BASE_URL
 
 # Authentication credentials
-LOGIN_NUMBER_4W = "8271891345"
-STATIC_OTP = "123456"
+LOGIN_NUMBER_4W = "9717345860"
+STATIC_OTP = None
 
-# Timeout settings (Pikpart UAT can be slow)
+# Timeout settings (Pikpart production can be slow)
 DEFAULT_TIMEOUT = 10000
 NAVIGATION_TIMEOUT = 60000

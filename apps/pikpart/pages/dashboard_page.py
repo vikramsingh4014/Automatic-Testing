@@ -1,6 +1,6 @@
 import time
 
-from apps.pikpart.config import UAT_URL
+from apps.pikpart.config import BASE_URL
 from apps.pikpart.pages.base_page import BasePage
 
 
@@ -110,7 +110,7 @@ class DashboardPage(BasePage):
 
         print("No in-stock product on homepage. Trying categories...")
         for category in self.CATEGORY_NAMES:
-            self.page.goto(UAT_URL, wait_until="domcontentloaded")
+            self.page.goto(BASE_URL, wait_until="domcontentloaded")
             time.sleep(2)
 
             if not self._open_category(category):

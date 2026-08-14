@@ -10,7 +10,7 @@ from apps.pikpart.pages.login_page import LoginPage
 def test_pikpart_4w_login_success(browser_context):
     """
     E2E UI test verifying successful login flow for the 4W profile
-    on Pikpart UAT using phone authentication and static UAT OTP bypass.
+    on Pikpart production using phone authentication and the received OTP.
     """
     page = browser_context
 
@@ -19,16 +19,16 @@ def test_pikpart_4w_login_success(browser_context):
     dashboard_page = DashboardPage(page)
 
     # 2. Execute Auth Steps
-    print("Navigating to Pikpart UAT...")
+    print("Navigating to Pikpart production...")
     login_page.navigate()
 
     print("Opening login panel modal...")
     login_page.open_login_modal()
 
-    print(f"Requesting UAT OTP for phone number: {LOGIN_NUMBER_4W}...")
+    print(f"Requesting production OTP for phone number: {LOGIN_NUMBER_4W}...")
     login_page.request_otp(LOGIN_NUMBER_4W)
 
-    print(f"Entering static bypass OTP: {STATIC_OTP}...")
+    print("Entering received OTP...")
     login_page.submit_otp(STATIC_OTP)
 
     # 3. Assert Session State

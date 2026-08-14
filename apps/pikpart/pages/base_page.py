@@ -8,7 +8,7 @@ logger = logging.getLogger("pikpart_pom")
 class BasePage:
     """
     Base Page Object containing common element interaction wrappers
-    built to handle slow UAT page loading safely and prevent timeouts.
+    built to handle slow page loading safely and prevent timeouts.
     """
     def __init__(self, page: Page):
         self.page = page

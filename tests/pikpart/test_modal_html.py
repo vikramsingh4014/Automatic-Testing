@@ -1,7 +1,7 @@
 import pytest
 import time
 from apps.pikpart.pages.login_page import LoginPage
-from apps.pikpart.config import LOGIN_NUMBER_4W, STATIC_OTP
+from apps.pikpart.config import BASE_URL, LOGIN_NUMBER_4W, STATIC_OTP
 
 @pytest.mark.pikpart
 @pytest.mark.ui
@@ -15,7 +15,7 @@ def test_modal_html(browser_context):
     login_page.submit_otp(STATIC_OTP)
     
     time.sleep(3)
-    page.goto("https://uat.pikpart.com/cart")
+    page.goto(f"{BASE_URL}cart")
     time.sleep(5)
     
     page.locator("text=SELECT ADDRESS").first.dispatch_event("click")

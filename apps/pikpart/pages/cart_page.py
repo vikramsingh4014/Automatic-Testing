@@ -1,5 +1,8 @@
-from apps.pikpart.pages.base_page import BasePage
 import time
+
+from apps.pikpart.config import BASE_URL
+from apps.pikpart.pages.base_page import BasePage
+
 
 class CartPage(BasePage):
     def clear_cart(self):
@@ -20,7 +23,7 @@ class CartPage(BasePage):
         """
         Navigates directly to the cart endpoint to avoid parsing header SVGs.
         """
-        self.page.goto("https://uat.pikpart.com/cart")
+        self.page.goto(f"{BASE_URL}cart")
         # Wait a moment for cart API to load products
         time.sleep(3)
         return self
@@ -29,7 +32,7 @@ class CartPage(BasePage):
         """
         Navigates directly to the cart endpoint to avoid parsing header SVGs.
         """
-        self.page.goto("https://uat.pikpart.com/cart")
+        self.page.goto(f"{BASE_URL}cart")
         # Wait a moment for cart API to load products
         time.sleep(3)
         return self
